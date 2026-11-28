@@ -17,7 +17,7 @@ def search_books(query, limit=10):
 
     param query: The search query (e.g., book title, author).
     param limit: The maximum number of results to return (default is 10).
-    return: A list of dictionaries containing book information (title, author, publication year, cover ID).
+    return: A list of Book objects containing book information (title, author, publication year, cover ID).
     """
     params = {
         'q': query,
@@ -31,8 +31,8 @@ def search_books(query, limit=10):
         for doc in data.get('docs', []): 
             book_info = Book(
                 title=doc.get('title'),
-                author_name=doc.get('author_name', []),
-                first_publish_year=doc.get('first_publish_year'),
+                author=doc.get('author_name', []),
+                publication_year=doc.get('first_publish_year'),
                 cover_id=doc.get('cover_i')
             )
             books.append(book_info)
