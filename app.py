@@ -13,6 +13,7 @@ def convert_to_cover(content, size=(200, 300)):
     param size: A tuple specifying the desired size (width, height).
     return: A Tkinter PhotoImage object.
     """
+    # https://stackoverflow.com/questions/65635835/displaying-image-from-url-in-python-tkinter 
     if content is None:
         return None
     image = Image.open(BytesIO(content))
