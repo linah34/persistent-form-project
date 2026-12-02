@@ -10,7 +10,7 @@ HEADER = {
     'User-Agent': 'BookCorner/1.0 (myemail@example.com)'
 }
 
-#for the search bar
+# For the search bar
 def search_books(query, limit=10):
     """
     Search for books using the Open Library API.
@@ -42,19 +42,36 @@ def search_books(query, limit=10):
         print(f"Error: {response.status_code}")
         return []
 
-# def get_cover_url(cover_id, size='M'):
-#     """
-#     Get the URL for a book cover image using the Open Library Covers API.
+# For the search bar filters
+def filter_books_by_year(books, year):
+    """
+    Filter a list of Book objects by publication year.
 
-#     param cover_id: The cover ID of the book.
-#     param size: The size of the cover image ('S', 'M', 'L').
-#     return: The URL of the cover image.
-#     """
-#     if cover_id:
-#         return f"{COVER_URL}{cover_id}-{size}.jpg"
-#     else:
-#         return None
+    param books: A list of Book objects.
+    param year: The publication year to filter by.
+    return: A list of Book objects published in the specified year.
+    """
+    filtered_books = []
+    for book in books:
+        if book.publication_year == year:
+            filtered_books.append(book)
+    return filtered_books
 
+def filter_books_by_author(books, author_name):
+    """
+    Filter a list of Book objects by author name.
+
+    param books: A list of Book objects.
+    param author_name: The author name to filter by (case-insensitive).
+    return: A list of Book objects written by the specified author.
+    """
+    filtered_books = []
+    for book in books:
+        if any(author_name.lower() in author.lower() for author in book.author):
+            filtered_books.append(book)
+    return filtered_books
+
+# For the cover image conversion
 def get_cover_info(cover_id, size='M'):
     """
     Get the cover image for a book using the Open Library Covers API.
@@ -74,6 +91,7 @@ def get_cover_info(cover_id, size='M'):
     else:
         return None
 
+# For testing purposes
 def display_books(books):
     """
     Display a list of books with their details.
@@ -87,7 +105,7 @@ if __name__ == "__main__":
     results = search_books("lord of the rings", limit=5)
     display_books(results)
 
-    # testing for content to convert later: success
+    # Testing for content to convert later: success
     # for book in results:
     #     print(get_cover_info(book.cover_id, size='M'))  # Fetch cover image for each book
 
