@@ -45,7 +45,7 @@ def handle_login():
         return
 
     current_user_id = user[0]
-    message_label.config(text="Welcome " + username, fg="green")
+    message_label.config(text="Welcome back " + username, fg="green")
 
 
 # Title

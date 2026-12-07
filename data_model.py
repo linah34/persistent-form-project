@@ -79,6 +79,22 @@ class SQLModel:
         result = cur.fetchall()
         return result[0] if result else None
 
+    def get_users(self):
+        """Returns a list of all users in the database."""
+        cur = self.conn.cursor()
+        cur.execute("SELECT user_id, username FROM users ORDER BY username")
+        rows = cur.fetchall()
+        return rows
+
+    # Used for testing purposes only
+    def _remove_user(self, user_id):
+        """Deletes a user and all their likes and saves from the database."""
+        cur = self.conn.cursor()
+        cur.execute("DELETE FROM likes WHERE user_id = ?", (user_id,))
+        cur.execute("DELETE FROM saves WHERE user_id = ?", (user_id,))
+        cur.execute("DELETE FROM users WHERE user_id = ?", (user_id,))
+        self.conn.commit()
+
     def add_book(self, book):
         """Saves a book and its authors if not already stored and returns
         the book_id."""
@@ -216,3 +232,4 @@ if __name__ == "__main__":
     print(model.add_user("testuser", "fakehash"))
     print(model.add_user("testuser", "otherhash"))
     print(model.get_user('testuser'))
+    print(model.get_users())
