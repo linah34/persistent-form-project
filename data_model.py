@@ -19,30 +19,29 @@ class SQLModel:
 
     def create_tables(self):
         """Creates the database tables (users, books, book_authors, likes
-        and saves) if they don't already exist."""
+        and saves)."""
         cur = self.conn.cursor()
-        cur.execute('''CREATE TABLE IF NOT EXISTS users (
+        cur.execute('''users (
             user_id INTEGER PRIMARY KEY,
             username TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL
         )''')
 
-        cur.execute('''CREATE TABLE IF NOT EXISTS books (
+        cur.execute('''books (
             book_id INTEGER PRIMARY KEY,
             title TEXT NOT NULL,
             publication_year INTEGER,
             cover_id INTEGER
         )''')
 
-        cur.execute('''CREATE TABLE IF NOT EXISTS book_authors (
+        cur.execute('''book_authors (
             book_id INTEGER,
             author_name TEXT,
             PRIMARY KEY (book_id, author_name),
             FOREIGN KEY (book_id) REFERENCES books(book_id)
-                ON DELETE CASCADE
         )''')
 
-        cur.execute('''CREATE TABLE IF NOT EXISTS likes (
+        cur.execute('''likes (
             user_id INTEGER,
             book_id INTEGER,
             PRIMARY KEY (user_id, book_id),
@@ -52,7 +51,7 @@ class SQLModel:
                 ON DELETE CASCADE
         )''')
 
-        cur.execute('''CREATE TABLE IF NOT EXISTS saves (
+        cur.execute('''saves (
             user_id INTEGER,
             book_id INTEGER,
             status TEXT DEFAULT 'want to read',
