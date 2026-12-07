@@ -82,9 +82,31 @@ class SQLModel:
         cur.execute("SELECT * FROM users WHERE username = ?", (username,))
         return cur.fetchone()
 
+    def add_book(self, book):
+        """Saves a book and its authors if not already stored and returns
+        the book_id."""
+        cur = self.conn.cursor()
+        cur.execute("SELECT book_id FROM books WHERE title = ? "
+                    "AND publication_year IS ?",
+                    (book.title, book.publication_year))
+        row = cur.fetchone()
+        if row:
+            return row[0]
+        cur.execute("INSERT INTO books (title, publication_year, cover_id) "
+                    "VALUES (?, ?, ?)",
+                    (book.title, book.publication_year, book.cover_id))
+        book_id = cur.lastrowid
+        for author in book.author:
+            cur.execute("INSERT OR IGNORE INTO book_authors "
+                        "(book_id, author_name) VALUES (?, ?)",
+                        (book_id, author))
+        self.conn.commit()
+        return book_id
+
 
 if __name__ == "__main__":
     model = SQLModel()
     print(model.add_user("testuser", "fakehash"))
     print(model.add_user("testuser", "otherhash"))
     print(model.get_user('testuser'))
+    
