@@ -21,27 +21,27 @@ class SQLModel:
         """Creates the database tables (users, books, book_authors, likes
         and saves)."""
         cur = self.conn.cursor()
-        cur.execute('''users (
+        cur.execute('''CREATE TABLE users (
             user_id INTEGER PRIMARY KEY,
             username TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL
         )''')
 
-        cur.execute('''books (
+        cur.execute('''CREATE TABLE books (
             book_id INTEGER PRIMARY KEY,
             title TEXT NOT NULL,
             publication_year INTEGER,
             cover_id INTEGER
         )''')
 
-        cur.execute('''book_authors (
+        cur.execute('''CREATE TABLE book_authors (
             book_id INTEGER,
             author_name TEXT,
             PRIMARY KEY (book_id, author_name),
             FOREIGN KEY (book_id) REFERENCES books(book_id)
         )''')
 
-        cur.execute('''likes (
+        cur.execute('''CREATE TABLE likes (
             user_id INTEGER,
             book_id INTEGER,
             PRIMARY KEY (user_id, book_id),
@@ -49,10 +49,10 @@ class SQLModel:
             FOREIGN KEY (book_id) REFERENCES books(book_id)
         )''')
 
-        cur.execute('''saves (
+        cur.execute('''CREATE TABLE saves (
             user_id INTEGER,
             book_id INTEGER,
-            status TEXT DEFAULT 'want to read',
+            status TEXT NOT NULL,
             PRIMARY KEY (user_id, book_id),
             FOREIGN KEY (user_id) REFERENCES users(user_id),
             FOREIGN KEY (book_id) REFERENCES books(book_id)
@@ -63,50 +63,66 @@ class SQLModel:
     def add_user(self, username, password_hash):
         """Saves a new user to the database and returns the new user_id,
         or None if the username has already been taken."""
-        cur = self.conn.cursor()
-        try:
-            cur.execute("INSERT INTO users (username, password_hash) "
-                        "VALUES (?, ?)", (username, password_hash))
-            self.conn.commit()
-            return cur.lastrowid
-        except sqlite3.IntegrityError:
+        if self.get_user(username):
             return None
+        cur = self.conn.cursor()
+        cur.execute("INSERT INTO users (username, password_hash) "
+                    "VALUES (?, ?)", (username, password_hash))
+        self.conn.commit()
+        return self.get_user(username)[0]
 
     def get_user(self, username):
         """Finds a user by their username and returns the rows: user_id,
         username, password_hash or None if there is no such user."""
         cur = self.conn.cursor()
         cur.execute("SELECT * FROM users WHERE username = ?", (username,))
-        return cur.fetchone()
+        result = cur.fetchall()
+        return result[0] if result else None
 
     def add_book(self, book):
         """Saves a book and its authors if not already stored and returns
         the book_id."""
+        book_id = self.find_book(book)
+        if book_id is not None:
+            return book_id
         cur = self.conn.cursor()
-        cur.execute("SELECT book_id FROM books WHERE title = ? "
-                    "AND publication_year IS ?",
-                    (book.title, book.publication_year))
-        row = cur.fetchone()
-        if row:
-            return row[0]
         cur.execute("INSERT INTO books (title, publication_year, cover_id) "
                     "VALUES (?, ?, ?)",
                     (book.title, book.publication_year, book.cover_id))
-        book_id = cur.lastrowid
+        self.conn.commit()
+        book_id = self.find_book(book)
         for author in book.author:
-            cur.execute("INSERT OR IGNORE INTO book_authors "
+            cur.execute("INSERT INTO book_authors "
                         "(book_id, author_name) VALUES (?, ?)",
                         (book_id, author))
         self.conn.commit()
         return book_id
 
+    def find_book(self, book):
+        """Returns the book_id of a stored book, or None if it isn't
+        stored yet."""
+        cur = self.conn.cursor()
+        cur.execute("SELECT book_id FROM books WHERE title = ? "
+                    "AND publication_year = ?",
+                    (book.title, book.publication_year))
+        result = cur.fetchall()
+        return result[0][0] if result else None
+
+    def is_liked(self, user_id, book_id):
+        """Returns True if the user has liked this book."""
+        rows = self.conn.execute("SELECT * FROM likes WHERE user_id = ? "
+                                 "AND book_id = ?",
+                                 (user_id, book_id)).fetchall()
+        return len(rows) > 0
+
     def add_like(self, user_id, book):
         """Saves that a user has liked a book, adds the book first if needed
         and returns the book_id."""
         book_id = self.add_book(book)
-        self.conn.execute("INSERT OR IGNORE INTO likes (user_id, book_id) "
-                          "VALUES (?, ?)", (user_id, book_id))
-        self.conn.commit()
+        if not self.is_liked(user_id, book_id):
+            self.conn.execute("INSERT INTO likes (user_id, book_id) "
+                              "VALUES (?, ?)", (user_id, book_id))
+            self.conn.commit()
         return book_id
 
     def remove_like(self, user_id, book_id):
@@ -134,12 +150,21 @@ class SQLModel:
             books.append(book)
         return books
 
+    def is_saved(self, user_id, book_id):
+        """Returns True if the user has saved this book."""
+        rows = self.conn.execute("SELECT * FROM saves WHERE user_id = ? "
+                                 "AND book_id = ?",
+                                 (user_id, book_id)).fetchall()
+        return len(rows) > 0
+
     def add_save(self, user_id, book):
         """Saves a book to the user's saved list."""
         book_id = self.add_book(book)
-        self.conn.execute("INSERT OR IGNORE INTO saves (user_id, book_id) "
-                          "VALUES (?, ?)", (user_id, book_id))
-        self.conn.commit()
+        if not self.is_saved(user_id, book_id):
+            self.conn.execute("INSERT INTO saves (user_id, book_id, status) "
+                              "VALUES (?, ?, ?)",
+                              (user_id, book_id, "want to read"))
+            self.conn.commit()
         return book_id
 
     def remove_save(self, user_id, book_id):
