@@ -118,6 +118,25 @@ class SQLModel:
                           "AND book_id = ?", (user_id, book_id))
         self.conn.commit()
 
+    def get_authors(self, book_id):
+        """Returns a list of the author names for a book."""
+        rows = self.conn.execute("SELECT author_name FROM book_authors "
+                                 "WHERE book_id = ?", (book_id,)).fetchall()
+        return [row[0] for row in rows]
+
+    def get_liked_books(self, user_id):
+        """Returns the user's liked books as Book objects."""
+        rows = self.conn.execute(
+            "SELECT books.book_id, title, publication_year, cover_id "
+            "FROM books JOIN likes ON books.book_id = likes.book_id "
+            "WHERE likes.user_id = ? ORDER BY title", (user_id,)).fetchall()
+        books = []
+        for book_id, title, year, cover_id in rows:
+            book = Book(title, self.get_authors(book_id), year, cover_id)
+            book.book_id = book_id
+            books.append(book)
+        return books
+
 
 if __name__ == "__main__":
     model = SQLModel()
