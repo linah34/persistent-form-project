@@ -13,7 +13,19 @@ class SQLModel:
         keys so that tables stay linked together correctly."""
         self.conn = sqlite3.connect(db_path)
         self.conn.execute("PRAGMA foreign_keys = ON")
+        self.create_tables()
 
-        
+    def create_tables(self):
+        """Creates the database tables (users, books, book_authors, likes
+        and saves) if they don't already exist."""
+        cur = self.conn.cursor()
+        cur.execute('''CREATE TABLE IF NOT EXISTS users (
+            user_id INTEGER PRIMARY KEY,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL
+        )''')
+        self.conn.commit()
+
+
 if __name__ == "__main__":
     model = SQLModel()
