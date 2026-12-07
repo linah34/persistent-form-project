@@ -171,6 +171,10 @@ class SQLModel:
                           "AND book_id = ?", (status, user_id, book_id))
         self.conn.commit()
 
+    def close(self):
+        """Closes the connection to the database."""
+        self.conn.close()
+
 
 if __name__ == "__main__":
     model = SQLModel()
