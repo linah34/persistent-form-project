@@ -63,6 +63,20 @@ class SQLModel:
 
         self.conn.commit()
 
+    def add_user(self, username, password_hash):
+        """Saves a new user to the database and returns the new user_id,
+        or None if the username has already been taken."""
+        cur = self.conn.cursor()
+        try:
+            cur.execute("INSERT INTO users (username, password_hash) "
+                        "VALUES (?, ?)", (username, password_hash))
+            self.conn.commit()
+            return cur.lastrowid
+        except sqlite3.IntegrityError:
+            return None
+
 
 if __name__ == "__main__":
     model = SQLModel()
+    print(model.add_user("testuser", "fakehash"))
+    print(model.add_user("testuser", "otherhash"))
