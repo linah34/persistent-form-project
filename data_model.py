@@ -110,9 +110,10 @@ class SQLModel:
 
     def is_liked(self, user_id, book_id):
         """Returns True if the user has liked this book."""
-        rows = self.conn.execute("SELECT * FROM likes WHERE user_id = ? "
-                                 "AND book_id = ?",
-                                 (user_id, book_id)).fetchall()
+        cur = self.conn.cursor()
+        cur.execute("SELECT * FROM likes WHERE user_id = ? "
+                    "AND book_id = ?", (user_id, book_id))
+        rows = cur.fetchall()
         return len(rows) > 0
 
     def add_like(self, user_id, book):
@@ -120,29 +121,34 @@ class SQLModel:
         and returns the book_id."""
         book_id = self.add_book(book)
         if not self.is_liked(user_id, book_id):
-            self.conn.execute("INSERT INTO likes (user_id, book_id) "
-                              "VALUES (?, ?)", (user_id, book_id))
+            cur = self.conn.cursor()
+            cur.execute("INSERT INTO likes (user_id, book_id) "
+                        "VALUES (?, ?)", (user_id, book_id))
             self.conn.commit()
         return book_id
 
     def remove_like(self, user_id, book_id):
         """Removes a user's like on a book."""
-        self.conn.execute("DELETE FROM likes WHERE user_id = ? "
-                          "AND book_id = ?", (user_id, book_id))
+        cur = self.conn.cursor()
+        cur.execute("DELETE FROM likes WHERE user_id = ? "
+                    "AND book_id = ?", (user_id, book_id))
         self.conn.commit()
 
     def get_authors(self, book_id):
         """Returns a list of the author names for a book."""
-        rows = self.conn.execute("SELECT author_name FROM book_authors "
-                                 "WHERE book_id = ?", (book_id,)).fetchall()
+        cur = self.conn.cursor()
+        cur.execute("SELECT author_name FROM book_authors "
+                    "WHERE book_id = ?", (book_id,))
+        rows = cur.fetchall()
         return [row[0] for row in rows]
 
     def get_liked_books(self, user_id):
         """Returns the user's liked books as Book objects."""
-        rows = self.conn.execute(
-            "SELECT books.book_id, title, publication_year, cover_id "
-            "FROM books JOIN likes ON books.book_id = likes.book_id "
-            "WHERE likes.user_id = ? ORDER BY title", (user_id,)).fetchall()
+        cur = self.conn.cursor()
+        cur.execute("SELECT books.book_id, title, publication_year, cover_id "
+                    "FROM books JOIN likes ON books.book_id = likes.book_id "
+                    "WHERE likes.user_id = ? ORDER BY title", (user_id,))
+        rows = cur.fetchall()
         books = []
         for book_id, title, year, cover_id in rows:
             book = Book(title, self.get_authors(book_id), year, cover_id)
@@ -152,33 +158,39 @@ class SQLModel:
 
     def is_saved(self, user_id, book_id):
         """Returns True if the user has saved this book."""
-        rows = self.conn.execute("SELECT * FROM saves WHERE user_id = ? "
-                                 "AND book_id = ?",
-                                 (user_id, book_id)).fetchall()
+        cur = self.conn.cursor()
+        cur.execute("SELECT * FROM saves WHERE user_id = ? "
+                    "AND book_id = ?",
+                    (user_id, book_id))
+        rows = cur.fetchall()
         return len(rows) > 0
 
     def add_save(self, user_id, book):
         """Saves a book to the user's saved list."""
         book_id = self.add_book(book)
         if not self.is_saved(user_id, book_id):
-            self.conn.execute("INSERT INTO saves (user_id, book_id, status) "
-                              "VALUES (?, ?, ?)",
-                              (user_id, book_id, "want to read"))
+            cur = self.conn.cursor()
+            cur.execute("INSERT INTO saves (user_id, book_id, status) "
+                        "VALUES (?, ?, ?)",
+                        (user_id, book_id, "want to read"))
             self.conn.commit()
         return book_id
 
     def remove_save(self, user_id, book_id):
         """Removes a saved book from the user's saved list."""
-        self.conn.execute("DELETE FROM saves WHERE user_id = ? "
-                          "AND book_id = ?", (user_id, book_id))
+        cur = self.conn.cursor()
+        cur.execute("DELETE FROM saves WHERE user_id = ? "
+                    "AND book_id = ?", (user_id, book_id))
         self.conn.commit()
 
     def get_saved_books(self, user_id):
         """Returns saved books as Book objects with status."""
-        rows = self.conn.execute(
-            "SELECT books.book_id, title, publication_year, cover_id, status "
-            "FROM books JOIN saves ON books.book_id = saves.book_id "
-            "WHERE saves.user_id = ? ORDER BY title", (user_id,)).fetchall()
+        cur = self.conn.cursor()
+        cur.execute("SELECT books.book_id, title, publication_year, "
+                    "cover_id, status "
+                    "FROM books JOIN saves ON books.book_id = saves.book_id "
+                    "WHERE saves.user_id = ? ORDER BY title", (user_id,))
+        rows = cur.fetchall()
         books = []
         for book_id, title, year, cover_id, status in rows:
             book = Book(title, self.get_authors(book_id), year, cover_id)
@@ -189,8 +201,9 @@ class SQLModel:
 
     def update_status(self, user_id, book_id, status):
         """Changes a saved book's reading status."""
-        self.conn.execute("UPDATE saves SET status = ? WHERE user_id = ? "
-                          "AND book_id = ?", (status, user_id, book_id))
+        cur = self.conn.cursor()
+        cur.execute("UPDATE saves SET status = ? WHERE user_id = ? "
+                    "AND book_id = ?", (status, user_id, book_id))
         self.conn.commit()
 
     def close(self):
