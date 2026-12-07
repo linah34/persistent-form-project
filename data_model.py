@@ -75,8 +75,16 @@ class SQLModel:
         except sqlite3.IntegrityError:
             return None
 
+    def get_user(self, username):
+        """Finds a user by their username and returns the rows: user_id,
+        username, password_hash or None if there is no such user."""
+        cur = self.conn.cursor()
+        cur.execute("SELECT * FROM users WHERE username = ?", (username,))
+        return cur.fetchone()
+
 
 if __name__ == "__main__":
     model = SQLModel()
     print(model.add_user("testuser", "fakehash"))
     print(model.add_user("testuser", "otherhash"))
+    print(model.get_user('testuser'))
