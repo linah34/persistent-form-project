@@ -24,14 +24,43 @@ class SQLModel:
             username TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL
         )''')
-        
+
         cur.execute('''CREATE TABLE IF NOT EXISTS books (
             book_id INTEGER PRIMARY KEY,
             title TEXT NOT NULL,
             publication_year INTEGER,
             cover_id INTEGER
         )''')
-        
+
+        cur.execute('''CREATE TABLE IF NOT EXISTS book_authors (
+            book_id INTEGER,
+            author_name TEXT,
+            PRIMARY KEY (book_id, author_name),
+            FOREIGN KEY (book_id) REFERENCES books(book_id)
+                ON DELETE CASCADE
+        )''')
+
+        cur.execute('''CREATE TABLE IF NOT EXISTS likes (
+            user_id INTEGER,
+            book_id INTEGER,
+            PRIMARY KEY (user_id, book_id),
+            FOREIGN KEY (user_id) REFERENCES users(user_id)
+                ON DELETE CASCADE,
+            FOREIGN KEY (book_id) REFERENCES books(book_id)
+                ON DELETE CASCADE
+        )''')
+
+        cur.execute('''CREATE TABLE IF NOT EXISTS saves (
+            user_id INTEGER,
+            book_id INTEGER,
+            status TEXT DEFAULT 'want to read',
+            PRIMARY KEY (user_id, book_id),
+            FOREIGN KEY (user_id) REFERENCES users(user_id)
+                ON DELETE CASCADE,
+            FOREIGN KEY (book_id) REFERENCES books(book_id)
+                ON DELETE CASCADE
+        )''')
+
         self.conn.commit()
 
 
