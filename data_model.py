@@ -103,10 +103,24 @@ class SQLModel:
         self.conn.commit()
         return book_id
 
+    def add_like(self, user_id, book):
+        """Saves that a user has liked a book, adds the book first if needed
+        and returns the book_id."""
+        book_id = self.add_book(book)
+        self.conn.execute("INSERT OR IGNORE INTO likes (user_id, book_id) "
+                          "VALUES (?, ?)", (user_id, book_id))
+        self.conn.commit()
+        return book_id
+
+    def remove_like(self, user_id, book_id):
+        """Removes a user's like on a book."""
+        self.conn.execute("DELETE FROM likes WHERE user_id = ? "
+                          "AND book_id = ?", (user_id, book_id))
+        self.conn.commit()
+
 
 if __name__ == "__main__":
     model = SQLModel()
     print(model.add_user("testuser", "fakehash"))
     print(model.add_user("testuser", "otherhash"))
     print(model.get_user('testuser'))
-    
