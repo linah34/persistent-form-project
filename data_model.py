@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from models import Book
 
@@ -9,11 +10,12 @@ class SQLModel:
     including users, liked and saved books in the database, using SQLite."""
 
     def __init__(self, db_path=DB_FILE):
-        """Opens a connection to the database file and turns on foreign
-        keys so that tables stay linked together correctly."""
+        """Opens a connection to the database file and creates the tables
+        the first time the application runs."""
+        first_run = not os.path.exists(db_path)
         self.conn = sqlite3.connect(db_path)
-        self.conn.execute("PRAGMA foreign_keys = ON")
-        self.create_tables()
+        if first_run:
+            self.create_tables()
 
     def create_tables(self):
         """Creates the database tables (users, books, book_authors, likes
