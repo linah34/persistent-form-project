@@ -150,9 +150,9 @@ class SQLModel:
                     "WHERE likes.user_id = ? ORDER BY title", (user_id,))
         rows = cur.fetchall()
         books = []
-        for book_id, title, year, cover_id in rows:
-            book = Book(title, self.get_authors(book_id), year, cover_id)
-            book.book_id = book_id
+        for row in rows:
+            book = Book(row[1], self.get_authors(row[0]), row[2], row[3])
+            book.book_id = row[0]
             books.append(book)
         return books
 
@@ -192,10 +192,10 @@ class SQLModel:
                     "WHERE saves.user_id = ? ORDER BY title", (user_id,))
         rows = cur.fetchall()
         books = []
-        for book_id, title, year, cover_id, status in rows:
-            book = Book(title, self.get_authors(book_id), year, cover_id)
-            book.book_id = book_id
-            book.status = status
+        for row in rows:
+            book = Book(row[1], self.get_authors(row[0]), row[2], row[3])
+            book.book_id = row[0]
+            book.status = row[4]
             books.append(book)
         return books
 
