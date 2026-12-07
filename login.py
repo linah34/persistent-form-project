@@ -1,12 +1,12 @@
 import tkinter as tk
 import security
-import data_models
+import data_model
 
 root = tk.Tk()
 root.title("Login")
 
 
-db = data_models.SQLModel()
+db = data_model.SQLModel()
 current_user_id = None
 
 
