@@ -45,10 +45,8 @@ class SQLModel:
             user_id INTEGER,
             book_id INTEGER,
             PRIMARY KEY (user_id, book_id),
-            FOREIGN KEY (user_id) REFERENCES users(user_id)
-                ON DELETE CASCADE,
+            FOREIGN KEY (user_id) REFERENCES users(user_id),
             FOREIGN KEY (book_id) REFERENCES books(book_id)
-                ON DELETE CASCADE
         )''')
 
         cur.execute('''saves (
@@ -56,10 +54,8 @@ class SQLModel:
             book_id INTEGER,
             status TEXT DEFAULT 'want to read',
             PRIMARY KEY (user_id, book_id),
-            FOREIGN KEY (user_id) REFERENCES users(user_id)
-                ON DELETE CASCADE,
+            FOREIGN KEY (user_id) REFERENCES users(user_id),
             FOREIGN KEY (book_id) REFERENCES books(book_id)
-                ON DELETE CASCADE
         )''')
 
         self.conn.commit()
