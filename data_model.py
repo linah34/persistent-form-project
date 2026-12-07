@@ -137,6 +137,40 @@ class SQLModel:
             books.append(book)
         return books
 
+    def add_save(self, user_id, book):
+        """Saves a book to the user's saved list."""
+        book_id = self.add_book(book)
+        self.conn.execute("INSERT OR IGNORE INTO saves (user_id, book_id) "
+                          "VALUES (?, ?)", (user_id, book_id))
+        self.conn.commit()
+        return book_id
+
+    def remove_save(self, user_id, book_id):
+        """Removes a saved book from the user's saved list."""
+        self.conn.execute("DELETE FROM saves WHERE user_id = ? "
+                          "AND book_id = ?", (user_id, book_id))
+        self.conn.commit()
+
+    def get_saved_books(self, user_id):
+        """Returns saved books as Book objects with status."""
+        rows = self.conn.execute(
+            "SELECT books.book_id, title, publication_year, cover_id, status "
+            "FROM books JOIN saves ON books.book_id = saves.book_id "
+            "WHERE saves.user_id = ? ORDER BY title", (user_id,)).fetchall()
+        books = []
+        for book_id, title, year, cover_id, status in rows:
+            book = Book(title, self.get_authors(book_id), year, cover_id)
+            book.book_id = book_id
+            book.status = status
+            books.append(book)
+        return books
+
+    def update_status(self, user_id, book_id, status):
+        """Changes a saved book's reading status."""
+        self.conn.execute("UPDATE saves SET status = ? WHERE user_id = ? "
+                          "AND book_id = ?", (status, user_id, book_id))
+        self.conn.commit()
+
 
 if __name__ == "__main__":
     model = SQLModel()
