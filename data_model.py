@@ -24,6 +24,14 @@ class SQLModel:
             username TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL
         )''')
+        
+        cur.execute('''CREATE TABLE IF NOT EXISTS books (
+            book_id INTEGER PRIMARY KEY,
+            title TEXT NOT NULL,
+            publication_year INTEGER,
+            cover_id INTEGER
+        )''')
+        
         self.conn.commit()
 
 
