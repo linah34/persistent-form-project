@@ -6,10 +6,18 @@ import api
 
 
 def convert_to_cover(content, size=(200, 300)):
+    """
+    Convert binary content of an image to a Tkinter PhotoImage.
+
+    param content: The binary content of the image.
+    param size: A tuple specifying the desired size (width, height).
+    return: A Tkinter PhotoImage object.
+    """
+    # https://stackoverflow.com/questions/65635835/displaying-image-from-url-in-python-tkinter 
     if content is None:
         return None
     image = Image.open(BytesIO(content))
-    image.thumbnail(size, Image.ANTIALIAS) 
+    image.thumbnail(size, Image.ANTIALIAS)  # Resize image and maintain aspect ratio
     return ImageTk.PhotoImage(image)
 
 
