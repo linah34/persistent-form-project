@@ -14,6 +14,7 @@ class SQLModel:
         the first time the application runs."""
         first_run = not os.path.exists(db_path)
         self.conn = sqlite3.connect(db_path)
+        self.conn.execute("PRAGMA foreign_keys = 1")  # Enable foreign key support
         if first_run:
             self.create_tables()
 
@@ -60,6 +61,14 @@ class SQLModel:
 
         self.conn.commit()
 
+    def get_user(self, username):
+        """Finds a user by their username and returns the rows: user_id,
+        username, password_hash or None if there is no such user."""
+        cur = self.conn.cursor()
+        cur.execute("SELECT * FROM users WHERE username = ?", (username,))
+        result = cur.fetchall()
+        return result[0] if result else None
+
     def add_user(self, username, password_hash):
         """Saves a new user to the database and returns the new user_id,
         or None if the username has already been taken."""
@@ -71,18 +80,20 @@ class SQLModel:
         self.conn.commit()
         return self.get_user(username)[0]
 
-    def get_user(self, username):
-        """Finds a user by their username and returns the rows: user_id,
-        username, password_hash or None if there is no such user."""
+    def get_book(self, book):
+        """Returns the book_id of a stored book, or None if it isn't
+        stored yet."""
         cur = self.conn.cursor()
-        cur.execute("SELECT * FROM users WHERE username = ?", (username,))
+        cur.execute("SELECT book_id FROM books WHERE title = ? "
+                    "AND publication_year IS ?",
+                    (book.title, book.publication_year))
         result = cur.fetchall()
-        return result[0] if result else None
+        return result[0][0] if result else None
 
     def add_book(self, book):
         """Saves a book and its authors if not already stored and returns
         the book_id."""
-        book_id = self.find_book(book)
+        book_id = self.get_book(book)
         if book_id is not None:
             return book_id
         cur = self.conn.cursor()
@@ -90,23 +101,13 @@ class SQLModel:
                     "VALUES (?, ?, ?)",
                     (book.title, book.publication_year, book.cover_id))
         self.conn.commit()
-        book_id = self.find_book(book)
+        book_id = self.get_book(book)
         for author in book.author:
             cur.execute("INSERT INTO book_authors "
                         "(book_id, author_name) VALUES (?, ?)",
                         (book_id, author))
         self.conn.commit()
         return book_id
-
-    def find_book(self, book):
-        """Returns the book_id of a stored book, or None if it isn't
-        stored yet."""
-        cur = self.conn.cursor()
-        cur.execute("SELECT book_id FROM books WHERE title = ? "
-                    "AND publication_year = ?",
-                    (book.title, book.publication_year))
-        result = cur.fetchall()
-        return result[0][0] if result else None
 
     def is_liked(self, user_id, book_id):
         """Returns True if the user has liked this book."""
