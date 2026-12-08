@@ -23,7 +23,7 @@ def convert_to_cover(content, size=(200, 300)):
 
 class BookCard(tk.Frame):
 
-    def __init__(self, parent, book, db, user_id):
+    def __init__(self, parent, book, db, user_id, on_change=None):
         super().__init__(parent, bd=1, relief="solid", padx=10, pady=10)
 
         self.book = book
@@ -32,6 +32,7 @@ class BookCard(tk.Frame):
         self.book_id = None 
         self.liked = False
         self.saved = False
+        self.on_change = on_change
 
         #Book cover
         cover_label = tk.Label(self, text="No cover", width=15, height=8)
@@ -83,6 +84,8 @@ class BookCard(tk.Frame):
             self.book_id = self.db.add_like(self.user_id, self.book)
             self.liked = True
             self.like_button.config(text="Liked")
+        if self.on_change:
+            self.on_change()
 
     def toggle_save(self):
         if self.saved:
@@ -93,3 +96,5 @@ class BookCard(tk.Frame):
             self.book_id = self.db.add_save(self.user_id, self.book)
             self.saved = True
             self.save_button.config(text="Saved")
+        if self.on_change:
+            self.on_change()
