@@ -1,6 +1,7 @@
 import tkinter as tk 
 from api import search_books, filter_books_by_year, filter_books_by_author, filter_books_by_title 
 from bookcard import BookCard
+from liked_saved_window import LikedSavedWindow
 
 class MainWindow:
     def __init__(self, master, db=None, user_id=None):
@@ -22,6 +23,9 @@ class MainWindow:
         #frame is a box where u can place widgets in
         self.top_frame = tk.Frame(master)
         self.top_frame.pack(fill = tk.X)
+
+        liked_saved_button = tk.Button(self.top_frame, text="Liked and Saved", command=lambda: LikedSavedWindow(self.master, self.db, self.user_id))
+        liked_saved_button.pack(side=tk.LEFT, padx=5)
 
         self.label = tk.Label(self.top_frame, text = "Your Book Corner")
         self.label.pack(side = tk.LEFT)
@@ -122,14 +126,9 @@ class MainWindow:
     def clear_clicked(self):
         self.filter_text.set("") 
 
+
 if __name__ == "__main__":
     root = tk.Tk()
     my_gui = MainWindow(root)
     root.mainloop()
-                
-
-
-
-        
-
 
