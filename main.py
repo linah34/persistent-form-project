@@ -35,12 +35,16 @@ class MainWindow:
         self.search_entry.pack(side = tk.LEFT)
         self.search_entry.bind("<Return>", self.search_clicked) # when u Press Enter the search will run 
 
+        #this is the search button
+        self.search_button = tk.Button(self.top_frame, text="Search", command=self.search_clicked)
+        self.search_button.pack(side = tk.LEFT, padx=5)
+
         #for the filter
         self.filter_frame = tk.Frame(master)
         self.filter_frame.pack(fill = tk.X)
 
         #what the filter currently shows 
-        self.filter_label = tk.Label(self.filter_frame, text = "Author") #shows the current filter, currently filtering by title 
+        self.filter_label = tk.Label(self.filter_frame, text = "Filter by: Author") #shows the current filter, currently filtering by title 
         self.filter_label.pack(side = tk.LEFT)
 
         self.author_button = tk.Button(self.filter_frame, text="Author", command=lambda: self.pick_filter("Author"))
@@ -64,8 +68,17 @@ class MainWindow:
         self.message_label = tk.Label(master, text="")
         self.message_label.pack()
 
-        self.cards_frame = tk.Frame(master)
-        self.cards_frame.pack(fill=tk.BOTH, expand=True) #expand true uses leftover space
+        # scrollable canvas for the cards
+        self.canvas = tk.Canvas(master)
+        scrollbar = tk.Scrollbar(master, orient=tk.VERTICAL, command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=scrollbar.set)
+
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        self.cards_frame = tk.Frame(self.canvas)
+        self.canvas.create_window((0, 0), window=self.cards_frame, anchor=tk.NW)
+        self.cards_frame.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
 
     def pick_filter(self, choice): #records the filter 
         self.filter_choice = choice
@@ -93,7 +106,7 @@ class MainWindow:
 
     def display_books(self, books):
         for card in self.cards:
-            card.grid_forget()
+            card.destroy()
         self.cards = []
 
         if len(books) == 0:
