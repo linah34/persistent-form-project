@@ -9,19 +9,19 @@ class TestSearchBooks(unittest.TestCase):
         fake = MagicMock()
         fake.status_code = 200
         fake.json.return_value = {"docs": [
-            {"title": "T", "author_name": ["A"], "first_publish_year": 1954, "cover_i": 7},
-            {"title": "No extras"},
+            {"title": "A Hitchhiker's Guide to the Galaxy", "author_name": ["Douglas Adams"], "first_publish_year": 1979, "cover_i": 7},
+            {"title": "Just Title"},
         ]}
         mock_get.return_value = fake
 
         books = api.search_books("anything")
         self.assertEqual(len(books), 2)
-        self.assertEqual(books[0].title, "T")
+        self.assertEqual(books[0].title, "A Hitchhiker's Guide to the Galaxy")
 
     def test_search_handles_error(self):
         with patch("api.requests.get") as mock_get:
             fake = MagicMock()
-            fake.status_code = 404
+            fake.status_code = 404 # Not Found
             mock_get.return_value = fake
 
             books = api.search_books("anything")
@@ -49,9 +49,9 @@ class TestSearchBooks(unittest.TestCase):
 
     def test_filter_books_by_title(self):
         books = [
-            api.Book("The Great Adventure", ["Author1"], 2000),
-            api.Book("Another Story", ["Author2"], 2001),
-            api.Book("Great Expectations", ["Author3"], 2002),
+            api.Book("The Great Gatsby", ["F. Scott Fitzgerald"], 1925),
+            api.Book("Little Women", ["Louisa May Alcott"], 1861),
+            api.Book("Great Expectations", ["Charles Dickens"], 1861),
         ]
         filtered = api.filter_books_by_title(books, "great")
         self.assertEqual(len(filtered), 2)
