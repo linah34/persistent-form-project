@@ -71,6 +71,20 @@ def filter_books_by_author(books, author_name):
             filtered_books.append(book)
     return filtered_books
 
+def filter_books_by_title(books, title):
+    """
+    Filter a list of Book objects by title.
+
+    param books: A list of Book objects.
+    param title: The title to filter by (case-insensitive).
+    return: A list of Book objects with titles containing the specified string.
+    """
+    filtered_books = []
+    for book in books:
+        if title.lower() in book.title.lower():
+            filtered_books.append(book)
+    return filtered_books
+
 # For the cover image conversion
 def get_cover_info(cover_id, size='M'):
     """
