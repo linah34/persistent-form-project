@@ -98,7 +98,7 @@ class SQLModel:
     def add_book(self, book):
         """Saves a book and its authors if not already stored and returns
         the book_id."""
-        book_id = self.find_book(book)
+        book_id = self.get_book(book)
         if book_id is not None:
             return book_id
         cur = self.conn.cursor()
@@ -106,7 +106,7 @@ class SQLModel:
                     "VALUES (?, ?, ?)",
                     (book.title, book.publication_year, book.cover_id))
         self.conn.commit()
-        book_id = self.find_book(book)
+        book_id = self.get_book(book)
         for author in book.author:
             cur.execute("INSERT INTO book_authors "
                         "(book_id, author_name) VALUES (?, ?)",
@@ -114,7 +114,7 @@ class SQLModel:
         self.conn.commit()
         return book_id
 
-    def find_book(self, book):
+    def get_book(self, book):
         """Returns the book_id of a stored book, or None if it isn't
         stored yet."""
         cur = self.conn.cursor()
