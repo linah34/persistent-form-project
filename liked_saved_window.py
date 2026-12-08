@@ -11,6 +11,8 @@ class LikedSavedWindow(tk.Toplevel):
         self.db = db
         self.user_id = user_id
 
+        self.cards = []
+
         self.title("Liked and Saved Books")
 
         #Title
@@ -33,7 +35,7 @@ class LikedSavedWindow(tk.Toplevel):
 
         #Frame where the cards go
         self.cards_frame = tk.Frame(self)
-        self.cards_frame.pack(padx=10, pady=10)
+        self.cards_frame.pack()
 
         #Start by showing the liked books
         self.show_liked()
@@ -46,8 +48,10 @@ class LikedSavedWindow(tk.Toplevel):
 
     def show_books(self, books):
         #Remove the old cards
-        for widget in self.cards_frame.winfo_children():
-            widget.destroy()
+        for card in self.cards:
+            card.destroy()
+
+        self.cards = []
 
         if len(books) == 0:
             self.message_label.config(text="Nothing here yet")
@@ -62,6 +66,8 @@ class LikedSavedWindow(tk.Toplevel):
             #Make the card and put it in the next free spot
             card = BookCard(self.cards_frame, book, self.db, self.user_id)
             card.grid(row=row, column=column, padx=5, pady=5)
+
+            self.cards.append(card)
 
             #Move over one spot
             column = column + 1
