@@ -9,7 +9,7 @@ def convert_to_cover(content, size=(200, 300)):
     if content is None:
         return None
     image = Image.open(BytesIO(content))
-    image.thumbnail(size, Image.ANTIALIAS) 
+    image.thumbnail(size, Image.Resampling.LANCZOS) 
     return ImageTk.PhotoImage(image)
 
 
@@ -55,6 +55,16 @@ class BookCard(tk.Frame):
         #Save button
         self.save_button = tk.Button(self, text="Save", command=self.toggle_save)
         self.save_button.pack()
+
+        book_id = db.find_book(book)
+        if book_id is not None:
+            self.book_id = book_id
+            if db.is_liked(user_id, book_id):
+                self.liked = True
+                self.like_button.config(text="Liked")
+            if db.is_saved(user_id, book_id):
+                self.saved = True
+                self.save_button.config(text="Saved")
 
     def toggle_like(self):
         if self.liked:
