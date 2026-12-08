@@ -1,0 +1,5 @@
+# Requirements for the BookCorner application
+# Not guaranteed / tested to work with other versions of these packages
+
+requests>=2.34.2
+pillow>=13.0
