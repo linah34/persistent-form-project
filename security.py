@@ -6,7 +6,7 @@ def hash_password(password):
     return hashed
 
 
-# is password is correct
+#Is password is correct
 def verify_password(typed_password, stored_hash):
     new_hash = hash_password(typed_password)
 

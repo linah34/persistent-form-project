@@ -1,6 +1,7 @@
 import tkinter as tk
 import security
 import data_model
+import main
 
 root = tk.Tk()
 root.title("Login")
@@ -37,7 +38,7 @@ def handle_login():
         message_label.config(text="Welcome to the BookCorner", fg="green")
         return
 
-    # Check the password for an existing user
+    #Check the password for an existing user
     stored_hash = user[2]
 
     if not security.verify_password(password, stored_hash):
@@ -48,29 +49,29 @@ def handle_login():
     message_label.config(text="Welcome " + username, fg="green")
 
 
-# Title
+#Title
 title_label = tk.Label(root, text="Welcome", font=("Arial", 16))
 title_label.grid(row=0, column=0, columnspan=2, padx=20, pady=(20, 10))
 
-# Username label and entry box
+#Username label and entry box
 username_label = tk.Label(root, text="Username")
 username_label.grid(row=1, column=0, padx=(20, 5), pady=10, sticky="e")
 
 username_entry = tk.Entry(root, width=24)
 username_entry.grid(row=1, column=1, padx=(5, 20), pady=10)
 
-# Password label and entry box
+#Password label and entry box
 password_label = tk.Label(root, text="Password")
 password_label.grid(row=2, column=0, padx=(20, 5), pady=10, sticky="e")
 
 password_entry = tk.Entry(root, width=24, show="*")
 password_entry.grid(row=2, column=1, padx=(5, 20), pady=10)
 
-# Login button
+#Login button
 login_button = tk.Button(root, text="Login", command=handle_login)
 login_button.grid(row=3, column=0, columnspan=2, padx=20, pady=(10, 5))
 
-# Empty message label
+#Empty message label
 message_label = tk.Label(root, text="", fg="red")
 message_label.grid(row=4, column=0, columnspan=2, padx=20, pady=(0, 15))
 
