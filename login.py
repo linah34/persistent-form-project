@@ -55,6 +55,7 @@ def handle_login():
 
     current_user_id = user[0]
     open_main_window()
+    
 
 #Title
 title_label = tk.Label(login_frame, text="Welcome", font=("Arial", 16))
