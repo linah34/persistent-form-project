@@ -17,7 +17,7 @@ def convert_to_cover(content, size=(200, 300)):
     if content is None:
         return None
     image = Image.open(BytesIO(content))
-    image.thumbnail(size, Image.ANTIALIAS)  # Resize image and maintain aspect ratio
+    image.thumbnail(size, Image.Resampling.LANCZOS)  # Resize image and maintain aspect ratio
     return ImageTk.PhotoImage(image)
 
 
