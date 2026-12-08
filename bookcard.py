@@ -64,6 +64,16 @@ class BookCard(tk.Frame):
         self.save_button = tk.Button(self, text="Save", command=self.toggle_save)
         self.save_button.pack()
 
+        book_id = db.find_book(book)
+        if book_id is not None:
+            self.book_id = book_id
+            if db.is_liked(user_id, book_id):
+                self.liked = True
+                self.like_button.config(text="Liked")
+            if db.is_saved(user_id, book_id):
+                self.saved = True
+                self.save_button.config(text="Saved")
+
     def toggle_like(self):
         if self.liked:
             self.db.remove_like(self.user_id, self.book_id)
