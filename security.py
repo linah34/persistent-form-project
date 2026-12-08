@@ -15,3 +15,5 @@ def verify_password(typed_password, stored_hash):
         return True
     else:
         return False
+    
+#this code was inspired by https://www.geeksforgeeks.org/python/how-to-hash-passwords-in-python/ 
