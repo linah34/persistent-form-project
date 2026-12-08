@@ -64,7 +64,7 @@ class BookCard(tk.Frame):
         self.save_button = tk.Button(self, text="Save", command=self.toggle_save)
         self.save_button.pack()
 
-        book_id = db.find_book(book)
+        book_id = db.get_book(book)
         if book_id is not None:
             self.book_id = book_id
             if db.is_liked(user_id, book_id):
